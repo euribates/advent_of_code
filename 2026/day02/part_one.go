@@ -2,10 +2,29 @@ package main
 
 import (
     "fmt"
+    "log"
+    "os"
     )
 
-func alfa(instructions string) int {
-    automat := map[string] int {
+func assert(condition bool, message string) {
+	if ! condition {
+		fmt.Println("Assert failure!")
+		log.Panic(message)
+		panic(message)
+		}
+	}
+
+func read_input(filename string) (line string, err error) {
+	result, err := os.ReadFile(filename)
+	if err != nil {
+		return "", err
+		}
+	return string(result), nil
+	}
+
+
+func get_automat() map[string] int {
+    result := map[string] int {
         "rr": 6,
         "or": 5,
         "yr": 4,
@@ -48,24 +67,25 @@ func alfa(instructions string) int {
         "bv": 1,
         "vv": 6,
         }
-    fmt.Println(len(automat))
-    length := len(instructions)
+    return result
+}
+
+func solve(filename string) int {
+    instructions, err := read_input(filename)
+    assert(err == nil, "Error al leer el fichero de entrada")
+    automat := get_automat()
     acc := 0
     first := byte('r')
-    for i := 0; i < length; i++ {
-        second := instructions[i]
+    for _, second := range instructions {
         var key string = string(first) + string(second)
         acc += automat[key]
-        first = second
+        first = byte(second)
         }
     return acc
     }
 
 func main() {
-    fmt.Println("Advent of Code 2026 / Day 2")
-    fmt.Println("obbvb", " → ", alfa("obbvb"))
-    fmt.Println("roygbv", " → ", alfa("roygbv"))
-    fmt.Println("vbgyor", " → ", alfa("vbgyor"))
-    fmt.Println("vvvvvv", " → ", alfa("vvvvvv"))
-    fmt.Println("gogvbvbrgbbrrovogvgovgoboobbooogrvogoovbgvvrbbgbgoovrbbvgobgrgbgrvorbovvbbbbbvobgrovoggbvogbgvggggorovbggbogovrrrogvbroovgvoobbgbgoobbggvbgoooggooboobgoorrrovobgbrvogvoggrbogrbovboooborvggvovrbobvooobvbgorobrbgvgobbogbbvvbooobooggobggobovoogvogobobbggbbbbobbbvboovrobrrvgovgrggobvvobrbvvvorbobvoboovrgrobvvoobvbrrbobvooobobovobrovobvvrbbbgvbbrvrovbobgrgvovoobrovrboogggvbboobbvgbbobrvvvorgooogbbggbbrggovgbrrvvrboggbbrbrrvovrbggogvvvvooogobovvggvrboggrgbrbogrvggbbbbbrroogobbgbovrbovovbboggboborbvrvrbgoobbbbobrbvvvgvrbvrvrgbvoobvvvvvbgvbbvbobvgbgvoroborrborrbrbgvobgobrborogbovrorgvgobogvrbvgvbbvgbvorogvobbggbrogooboobrgrbovvbbovgbbrrbgogoorrgbvovvogovogvbggggbbbvogobbgoorbvgvbvrvbbrgggbbrgvoovvgobbbvbogbvbovrgooboogvvbrbovoggrbooogrorgogbrgorrrorvovoovovoogrbgbgvbbbvrvgvobbbvrbgobboovrgvbooooovgboorogbbbbrrvgvgovbogroggbooorvvooovbboobrbbvoobrgbobovvvobooboogbrvvbbbrogrbobrggvborbbogboovoovbovrrobgovgbbbbrbvgrroobovbbrrboorvogobvoovrbbobbgbovbogbgovbrobrgooogrgrbrvvvgobbggorggvrobvgbbvvooogoovrbbvoogvooorv", " → ", alfa("gogvbvbrgbbrrovogvgovgoboobbooogrvogoovbgvvrbbgbgoovrbbvgobgrgbgrvorbovvbbbbbvobgrovoggbvogbgvggggorovbggbogovrrrogvbroovgvoobbgbgoobbggvbgoooggooboobgoorrrovobgbrvogvoggrbogrbovboooborvggvovrbobvooobvbgorobrbgvgobbogbbvvbooobooggobggobovoogvogobobbggbbbbobbbvboovrobrrvgovgrggobvvobrbvvvorbobvoboovrgrobvvoobvbrrbobvooobobovobrovobvvrbbbgvbbrvrovbobgrgvovoobrovrboogggvbboobbvgbbobrvvvorgooogbbggbbrggovgbrrvvrboggbbrbrrvovrbggogvvvvooogobovvggvrboggrgbrbogrvggbbbbbrroogobbgbovrbovovbboggboborbvrvrbgoobbbbobrbvvvgvrbvrvrgbvoobvvvvvbgvbbvbobvgbgvoroborrborrbrbgvobgobrborogbovrorgvgobogvrbvgvbbvgbvorogvobbggbrogooboobrgrbovvbbovgbbrrbgogoorrgbvovvogovogvbggggbbbvogobbgoorbvgvbvrvbbrgggbbrgvoovvgobbbvbogbvbovrgooboogvvbrbovoggrbooogrorgogbrgorrrorvovoovovoogrbgbgvbbbvrvgvobbbvrbgobboovrgvbooooovgboorogbbbbrrvgvgovbogroggbooorvvooovbboobrbbvoobrgbobovvvobooboogbrvvbbbrogrbobrggvborbbogboovoovbovrrobgovgbbbbrbvgrroobovbbrrboorvogobvoovrbbobbgbovbogbgovbrobrgooogrgrbrvvvgobbggorggvrobvgbbvvooogoovrbbvoogvooorv"))
-    }
+    fmt.Println("Advent of Code 2026 Day two part one")
+    sol := solve(os.Args[1])
+	fmt.Println("Sol:", sol)
+}
